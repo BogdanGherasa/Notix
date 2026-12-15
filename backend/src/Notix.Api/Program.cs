@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Notix.Api.Configuration;
 using Notix.Api.Data;
 using Notix.Api.Data.Seeding;
+using Notix.Api.Exceptions.Middleware;
 using Notix.Api.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +28,8 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
     await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
 }
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
