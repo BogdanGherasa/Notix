@@ -114,14 +114,14 @@ notix/
 │  │  │  ├─ Entities/             # BaseEntity, User, Material, ...
 │  │  │  ├─ Enums/                # UserRole, MaterialStatus, OrderStatus, ActivityAction
 │  │  │  └─ Dtos/                 # *Request, *Response
-│  │  ├─ Data/                    # NotixDbContext, Configurations/, Migrations/, DbSeeder.cs
+│  │  ├─ Data/                    # NotixDbContext, Configurations/, Migrations/, Seeding/DbSeeder.cs
 │  │  ├─ Repositories/            # IRepository<T>, Repository<T>, I*Repository, *Repository
 │  │  ├─ Services/                # I*Service + implementări
 │  │  ├─ Security/                # FileValidation/, Captcha/, SecurityHeadersMiddleware.cs
 │  │  ├─ Exceptions/              # NotixException + derivate, ExceptionHandlingMiddleware.cs
 │  │  ├─ Logging/                 # IActivityLogger, FileActivityLogger
 │  │  ├─ Email/                   # IEmailSender, SmtpEmailSender, LogEmailSender
-│  │  ├─ SeedData/                # PDF-uri și imagini demo (mici, < 300 KB fiecare)
+│  │  ├─ SeedData/                # nefolosit (seed-ul creează doar adminul, vezi secțiunea 4)
 │  │  ├─ appsettings.json
 │  │  ├─ appsettings.Development.json
 │  │  └─ Program.cs
@@ -188,19 +188,10 @@ Reguli de 3NF, de explicat în `docs/database.md`:
 
 ### Date inițiale (seed)
 
-Mereu, prin migrare sau `DbSeeder`, idempotent:
-- **Categorii**: Curs (`curs`), Seminar (`seminar`), Laborator (`laborator`), Subiecte rezolvate (`subiecte-rezolvate`), Proiect (`proiect`).
-- **Universități și facultăți**:
-  - Universitatea Tehnică din Cluj-Napoca (Cluj-Napoca): Facultatea de Automatică și Calculatoare; Facultatea de Electronică, Telecomunicații și Tehnologia Informației.
-  - Universitatea Babeș-Bolyai (Cluj-Napoca): Facultatea de Matematică și Informatică; Facultatea de Științe Economice și Gestiunea Afacerilor.
-  - Universitatea Națională de Știință și Tehnologie Politehnica București (București): Facultatea de Automatică și Calculatoare; Facultatea de Electronică, Telecomunicații și Tehnologia Informației.
-- **Materii**: 3 pe fiecare facultate, cu ani diferiți (de exemplu: Analiză matematică, anul 1; Programare orientată pe obiecte, anul 2; Baze de date, anul 3).
-- **Admin**: un singur cont, creat la pornire din configurație (`Admin:Email`, `Admin:Password`), doar dacă nu există deja un admin.
+`DbSeeder` creează la pornire **doar contul de admin**, idempotent:
+- **Admin**: un singur cont, creat din configurație (`Admin:Email`, `Admin:Password`), doar dacă nu există deja un admin. Dacă cele două valori lipsesc, seeder-ul scrie un avertisment în log și nu creează nimic.
 
-Doar când `Seed:DemoData = true` (Development):
-- utilizatorii `vanzator@notix.test` (Seller) și `cumparator@notix.test` (Buyer), parola `Demo12345!`;
-- 10 materiale aprobate, distribuite pe categorii și universități, și 2 materiale în așteptare. Fișierele demo sunt în `SeedData/`; agentul le generează o singură dată (PDF-uri simple cu 2–3 pagini și imagini JPEG) și le copiază în `storage/` la seed;
-- câteva recenzii și o comandă plătită pentru cumpărătorul demo.
+Categoriile, universitățile, facultățile, materiile, utilizatorii și materialele nu se mai pun prin seed (decizie luată la T-05): se introduc din aplicație (panoul admin, T-25; înregistrare, T-07) sau manual.
 
 ---
 
@@ -303,7 +294,7 @@ Imaginile unui material neaprobat sau șters sunt vizibile doar pentru autor și
   **Gata când:** `dotnet ef database update` creează toate tabelele; `docs/database.md` conține diagrama ER și justificarea 3NF.
 - [x] **T-04 Repository.** `IRepository<T>` (GetByIdAsync, ListAsync(predicate), AddAsync, Update, Remove, SaveChangesAsync) + `Repository<T>`. Repository-uri specifice: `IMaterialRepository` (catalog cu filtre, sortare, paginare; detalii cu Include; similare), `IUserRepository` (după email), `IOrderRepository` (după StripeSessionId; „a cumpărat utilizatorul X materialul Y?”), `IReviewRepository`, `ICartRepository`, `ILookupRepository`. **Regula SQL Injection:** doar LINQ; se interzice `FromSqlRaw` / `ExecuteSqlRaw` cu șiruri concatenate. Căutarea în titlu se face cu `EF.Functions.Like(m.Title, $"%{term}%")`, cu `%` și `_` escapate în `term`.
   **Gata când:** toate se înregistrează în DI (`AddScoped`) și compilează.
-- [ ] **T-05 Seeder.** `DbSeeder.SeedAsync()` apelat la pornire, după `Database.MigrateAsync()`. Implementează seed-ul din secțiunea 4. Idempotent: verifică înainte să insereze.
+- [x] **T-05 Seeder.** `DbSeeder.SeedAsync()` apelat la pornire, după `Database.MigrateAsync()`. Creează doar contul de admin din configurație (secțiunea 4). Idempotent: verifică înainte să insereze.
   **Gata când:** rulat de două ori, nu dublează nimic; contul admin există; în Development catalogul are 10 materiale aprobate, cu fișiere în `storage/`.
 
 ### FAZA 2 — Fundație și securitate
@@ -337,7 +328,7 @@ Imaginile unui material neaprobat sau șters sunt vizibile doar pentru autor și
 ### FAZA 3 — Catalog public
 
 - [ ] **T-14 Lookups, catalog, detalii.** `LookupsController`, `MaterialsController` (acțiunile publice), `StatsController`, `ConfigController`, cu `CatalogService` / `LookupService`. Catalogul arată doar materialele cu `Status = Approved` și `!IsDeleted`. Sortare implicită: `newest`. Prețurile din filtre vin în lei și se convertesc în bani. Detaliile includ: titlu, descriere, etichete, universitate, facultate, materie, an, categorie, numărul de pagini, mărimea fișierului, prețul, nota medie (rotunjită la o zecimală), numărul de recenzii, URL-urile imaginilor, vânzătorul (DisplayName) și obiectul `viewer`. Materialele neaprobate sau șterse → 404 pentru oricine nu e autor sau admin.
-  **Gata când:** toate rutele publice din secțiunea 5 funcționează pe datele demo.
+  **Gata când:** toate rutele publice din secțiunea 5 funcționează pe date de test introduse manual.
 
 ### FAZA 4 — Fișiere și panoul vânzătorului
 
@@ -513,7 +504,7 @@ Imaginile unui material neaprobat sau șters sunt vizibile doar pentru autor și
 > Furnizorul VPS e încă **[DE COMPLETAT]**. Pașii sunt pentru orice Ubuntu 24.04 cu IP public. Agentul scrie `deploy/server/setup-server.md` + fișierele de configurare; comenzile pe server le rulează omul (sau agentul, dacă primește acces SSH).
 
 - [ ] **T-45 Pregătirea serverului** (`setup-server.md`, pas cu pas): utilizator `deploy` cu cheie SSH și `sudo` fără parolă **doar** pentru `systemctl restart notix`; `ufw allow OpenSSH, 80, 443`; `apt install apache2 rsync`; `a2enmod proxy proxy_http rewrite headers ssl`; în `/etc/apache2/conf-available/security.conf`: `ServerTokens Prod`, `ServerSignature Off`; foldere: `/opt/notix/api`, `/var/www/notix`, `/var/lib/notix/{storage,logs}`, `/etc/notix/` (cu proprietar și permisiuni corecte; aplicația rulează ca utilizatorul `notix`).
-- [ ] **T-46 Serviciul aplicației.** `deploy/server/notix.service` (systemd): `ExecStart=/opt/notix/api/Notix.Api`, `WorkingDirectory=/opt/notix/api`, `User=notix`, `EnvironmentFile=/etc/notix/notix.env`, `Environment=ASPNETCORE_ENVIRONMENT=Production`, `Environment=ASPNETCORE_URLS=http://127.0.0.1:5000`, `Restart=always`. `notix.env` (permisiuni 600) conține: connection string-ul către `/var/lib/notix/notix.db`, `Storage__Root`, `Logs__Root`, `App__BaseUrl=https://<subdomeniu>.duckdns.org`, cheile Stripe, reCAPTCHA și Brevo, datele adminului, `Seed__DemoData=true` (pentru prezentare).
+- [ ] **T-46 Serviciul aplicației.** `deploy/server/notix.service` (systemd): `ExecStart=/opt/notix/api/Notix.Api`, `WorkingDirectory=/opt/notix/api`, `User=notix`, `EnvironmentFile=/etc/notix/notix.env`, `Environment=ASPNETCORE_ENVIRONMENT=Production`, `Environment=ASPNETCORE_URLS=http://127.0.0.1:5000`, `Restart=always`. `notix.env` (permisiuni 600) conține: connection string-ul către `/var/lib/notix/notix.db`, `Storage__Root`, `Logs__Root`, `App__BaseUrl=https://<subdomeniu>.duckdns.org`, cheile Stripe, reCAPTCHA și Brevo, datele adminului.
 - [ ] **T-47 Apache + domeniu + HTTPS.** DuckDNS: creează subdomeniul și setează IP-ul VPS-ului. `deploy/server/notix-apache.conf`: VirtualHost pe `:80` pentru `<subdomeniu>.duckdns.org`, `DocumentRoot /var/www/notix`, `AllowOverride All`, `SetEnv NOTIX_PROD 1`, proxy `/api/` ca la T-43, plus `RequestHeader set X-Forwarded-Proto "https"` pe vhost-ul 443. `certbot --apache -d <subdomeniu>.duckdns.org` (redirect automat la HTTPS, reînnoire automată). `.htpasswd` în `/etc/notix/.htpasswd`.
 - [ ] **T-48 Servicii externe în producție.** Stripe: webhook în Dashboard (modul test) către `https://<subdomeniu>.duckdns.org/api/stripe/webhook`, cu evenimentele `checkout.session.completed` și `checkout.session.expired`; secretul webhook-ului pus în `notix.env`. reCAPTCHA: adaugă domeniul DuckDNS în consola reCAPTCHA (cheile reale de producție). Brevo: expeditor verificat, cheia SMTP pusă în `notix.env`.
   **Gata când (Faza 13):** `https://<subdomeniu>.duckdns.org` se deschide, iar fluxul complet (cont nou → coș → plată test → descărcare) funcționează online.
