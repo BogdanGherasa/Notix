@@ -2,7 +2,6 @@ using Microsoft.Extensions.Options;
 
 namespace Notix.Api.Configuration;
 
-/// <summary>Binds every configuration section to its typed options class.</summary>
 public static class OptionsServiceCollectionExtensions
 {
     public static IServiceCollection AddNotixOptions(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
@@ -41,10 +40,6 @@ public static class OptionsServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Writes the effective configuration to the log at startup.
-    /// Secrets are never printed: only whether they are set.
-    /// </summary>
     public static void LogNotixConfiguration(this WebApplication app)
     {
         var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Notix.Configuration");

@@ -12,7 +12,6 @@ public class PasswordResetTokenConfiguration : IEntityTypeConfiguration<Password
 
         builder.HasKey(t => t.Id);
 
-        // SHA-256 as hex = 64 characters.
         builder.Property(t => t.TokenHash).IsRequired().HasMaxLength(64);
 
         builder.HasIndex(t => t.TokenHash);

@@ -24,13 +24,11 @@ public class NotixDbContext(DbContextOptions<NotixDbContext> options) : DbContex
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // One IEntityTypeConfiguration<T> per entity, in Data/Configurations.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NotixDbContext).Assembly);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
-        // SQLite has no time zone: values are written as UTC and read back with Kind = Utc.
         configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
         configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
     }
@@ -47,7 +45,6 @@ public class NotixDbContext(DbContextOptions<NotixDbContext> options) : DbContex
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    /// <summary>Fills CreatedAt / AddedAt on insert (when left default) and Material.UpdatedAt on insert and update.</summary>
     private void ApplyTimestamps()
     {
         var now = DateTime.UtcNow;

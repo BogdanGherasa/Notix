@@ -22,8 +22,6 @@ public class MaterialConfiguration : IEntityTypeConfiguration<Material>
         builder.Property(m => m.CoverFileName).IsRequired().HasMaxLength(100);
         builder.Property(m => m.RejectionReason).HasMaxLength(500);
 
-        // No HasQueryFilter(m => !m.IsDeleted) on purpose: see Material.IsDeleted.
-
         builder.HasOne(m => m.Seller)
             .WithMany(u => u.Materials)
             .HasForeignKey(m => m.SellerId)

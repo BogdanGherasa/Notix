@@ -15,7 +15,6 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.Property(o => o.StripeSessionId).HasMaxLength(255);
 
-        // Unique index on a nullable column: SQLite allows many NULLs, so only real session ids must be unique.
         builder.HasIndex(o => o.StripeSessionId).IsUnique();
 
         builder.HasOne(o => o.Buyer)

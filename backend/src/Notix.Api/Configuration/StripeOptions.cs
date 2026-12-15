@@ -1,6 +1,5 @@
 namespace Notix.Api.Configuration;
 
-/// <summary>Stripe Checkout settings ("Stripe" section). Both values are secrets.</summary>
 public sealed class StripeOptions
 {
     public const string SectionName = "Stripe";
