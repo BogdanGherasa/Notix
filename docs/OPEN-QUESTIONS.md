@@ -17,5 +17,6 @@
 
 ## T-05 — Seeder
 
-- ⏳ **DESCHIS — `Seed:DemoData` nu mai este folosit.** Seed-ul creează acum doar adminul, deci setarea `Seed:DemoData` (din `appsettings*.json`, `SeedOptions`, `deploy/.env.example`) nu mai are efect. Trebuie decis dacă se șterge sau rămâne pentru o eventuală extindere.
+- ✅ **REZOLVAT — `Seed:DemoData` nu mai este folosit.** Seed-ul creează acum doar adminul, deci setarea `Seed:DemoData` (din `appsettings*.json`, `SeedOptions`, `deploy/.env.example`) nu mai are efect. Trebuie decis dacă se șterge sau rămâne pentru o eventuală extindere.
+  *Decizie: setarea a fost ștearsă (`appsettings*.json`, `SeedOptions`, `OptionsServiceCollectionExtensions`, `deploy/.env.example`, PLAN.md).*
 - ⏳ **DESCHIS — Catalog gol pe o bază nouă.** Fără categorii și universități în seed, un vânzător nu poate încărca materiale până când adminul nu le adaugă (panoul admin vine la T-25). Pentru testarea T-14…T-18 trebuie introduse date manual.

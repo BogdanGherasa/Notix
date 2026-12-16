@@ -35,7 +35,6 @@ public static class OptionsServiceCollectionExtensions
         services.AddOptions<StripeOptions>().Bind(configuration.GetSection(StripeOptions.SectionName));
         services.AddOptions<RecaptchaOptions>().Bind(configuration.GetSection(RecaptchaOptions.SectionName));
         services.AddOptions<ContactOptions>().Bind(configuration.GetSection(ContactOptions.SectionName));
-        services.AddOptions<SeedOptions>().Bind(configuration.GetSection(SeedOptions.SectionName));
 
         return services;
     }
@@ -53,7 +52,6 @@ public static class OptionsServiceCollectionExtensions
         var recaptcha = sp.GetRequiredService<IOptions<RecaptchaOptions>>().Value;
         var smtp = sp.GetRequiredService<IOptions<SmtpOptions>>().Value;
         var contact = sp.GetRequiredService<IOptions<ContactOptions>>().Value;
-        var seed = sp.GetRequiredService<IOptions<SeedOptions>>().Value;
 
         var connectionString = app.Configuration.GetConnectionString("Default");
 
@@ -70,7 +68,6 @@ public static class OptionsServiceCollectionExtensions
             Plain(smtp.Host), smtp.Port, Plain(smtp.User), Secret(smtp.Password), smtp.FromName, Plain(smtp.FromEmail),
             smtp.IsConfigured ? "SMTP" : "log only");
         logger.LogInformation("Contact:TeamEmail = {TeamEmail}", Plain(contact.TeamEmail));
-        logger.LogInformation("Seed:DemoData = {DemoData}", seed.DemoData);
     }
 
     private static string ResolvePath(string contentRoot, string path) =>
