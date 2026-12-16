@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Notix.Api.Models.Enums;
+using Notix.Api.Security.Authorization;
 
 namespace Notix.Api.Security.Authentication;
 
@@ -38,6 +41,21 @@ public static class AuthenticationServiceCollectionExtensions
             options.Cookie.Name = "Notix.Antiforgery";
             options.Cookie.SameSite = SameSiteMode.Strict;
             options.Cookie.SecurePolicy = securePolicy;
+        });
+
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy(Policies.AnyUser,
+                new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+            options.AddPolicy(Policies.BuyerOrSeller,
+                new AuthorizationPolicyBuilder().RequireRole(UserRole.Buyer.ToString(), UserRole.Seller.ToString()).Build());
+
+            options.AddPolicy(Policies.SellerOnly,
+                new AuthorizationPolicyBuilder().RequireRole(UserRole.Seller.ToString()).Build());
+
+            options.AddPolicy(Policies.AdminOnly,
+                new AuthorizationPolicyBuilder().RequireRole(UserRole.Admin.ToString()).Build());
         });
 
         return services;

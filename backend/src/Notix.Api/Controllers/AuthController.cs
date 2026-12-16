@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Notix.Api.Models.Dtos.Auth;
 using Notix.Api.Models.Entities;
+using Notix.Api.Security.Authorization;
 using Notix.Api.Services.Interfaces;
 
 namespace Notix.Api.Controllers;
@@ -57,11 +58,11 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
-    [Authorize]
+    [Authorize(Policy = Policies.AnyUser)]
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
-        int userId = GetCurrentUserId();
+        int userId = HttpContext.User.GetUserId();
         User user = await authService.GetUserAsync(userId);
         return Ok(CurrentUserResponse.FromUser(user));
     }
@@ -97,11 +98,5 @@ public class AuthController : ControllerBase
         };
 
         Response.Cookies.Append(CsrfCookieName, tokens.RequestToken!, options);
-    }
-
-    private int GetCurrentUserId()
-    {
-        string? value = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return int.Parse(value!);
     }
 }
