@@ -6,6 +6,7 @@ using Notix.Api.Data.Seeding;
 using Notix.Api.Exceptions.Middleware;
 using Notix.Api.Repositories;
 using Notix.Api.Security.Authentication;
+using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
 using Notix.Api.Services.Interfaces;
 
@@ -21,6 +22,7 @@ builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddNotixAuthentication(builder.Environment);
+builder.Services.AddNotixRateLimiting();
 
 builder.Services.AddControllers(options =>
 {
@@ -39,6 +41,7 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync();
 }
 
+app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -48,6 +51,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
