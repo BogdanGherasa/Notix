@@ -1,9 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Notix.Api.Configuration;
 using Notix.Api.Data;
 using Notix.Api.Data.Seeding;
 using Notix.Api.Exceptions.Middleware;
 using Notix.Api.Repositories;
+using Notix.Api.Security.Authentication;
+using Notix.Api.Services.Implementations;
+using Notix.Api.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,8 +18,14 @@ builder.Services.AddDbContext<NotixDbContext>(options =>
 
 builder.Services.AddNotixRepositories();
 builder.Services.AddScoped<DbSeeder>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
-builder.Services.AddControllers();
+builder.Services.AddNotixAuthentication(builder.Environment);
+
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -38,6 +48,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
