@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using Microsoft.AspNetCore.Identity;
 using Notix.Api.Exceptions.Common;
+using Notix.Api.Logging;
 using Notix.Api.Models.Dtos.Auth;
 using Notix.Api.Models.Entities;
 using Notix.Api.Models.Enums;
@@ -14,11 +15,13 @@ public class AuthService : IAuthService
     private const string InvalidCredentialsMessage = "Email or password is incorrect.";
 
     private readonly IUserRepository userRepository;
+    private readonly IActivityLogger activityLogger;
     private readonly PasswordHasher<User> passwordHasher;
 
-    public AuthService(IUserRepository userRepository)
+    public AuthService(IUserRepository userRepository, IActivityLogger activityLogger)
     {
         this.userRepository = userRepository;
+        this.activityLogger = activityLogger;
         this.passwordHasher = new PasswordHasher<User>();
     }
 
@@ -72,6 +75,8 @@ public class AuthService : IAuthService
         await userRepository.AddAsync(user);
         await userRepository.SaveChangesAsync();
 
+        activityLogger.Log(ActivityAction.Register, user.Id, user.Email, "Role: " + user.Role);
+
         return user;
     }
 
@@ -80,20 +85,24 @@ public class AuthService : IAuthService
         User? user = await userRepository.GetByEmailAsync(request.Email);
         if (user == null)
         {
+            activityLogger.Log(ActivityAction.LoginFailed, null, request.Email.Trim().ToLowerInvariant(), "Unknown email");
             throw new ValidationException(InvalidCredentialsMessage);
         }
 
         PasswordVerificationResult result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
         {
+            activityLogger.Log(ActivityAction.LoginFailed, user.Id, user.Email, "Wrong password");
             throw new ValidationException(InvalidCredentialsMessage);
         }
 
         if (user.IsBlocked)
         {
+            activityLogger.Log(ActivityAction.LoginFailed, user.Id, user.Email, "Account blocked");
             throw new ForbiddenException("Your account has been blocked.");
         }
 
+        activityLogger.Log(ActivityAction.Login, user.Id, user.Email);
         return user;
     }
 

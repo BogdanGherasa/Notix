@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Notix.Api.Models.Dtos.Auth;
+using Notix.Api.Logging;
 using Notix.Api.Models.Entities;
+using Notix.Api.Models.Enums;
 using Notix.Api.Security.Authorization;
 using Notix.Api.Services.Interfaces;
 
@@ -19,11 +21,13 @@ public class AuthController : ControllerBase
 
     private readonly IAuthService authService;
     private readonly IAntiforgery antiforgery;
+    private readonly IActivityLogger activityLogger;
 
-    public AuthController(IAuthService authService, IAntiforgery antiforgery)
+    public AuthController(IAuthService authService, IAntiforgery antiforgery, IActivityLogger activityLogger)
     {
         this.authService = authService;
         this.antiforgery = antiforgery;
+        this.activityLogger = activityLogger;
     }
 
     [HttpGet("csrf")]
@@ -52,6 +56,13 @@ public class AuthController : ControllerBase
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
+        if (HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            int userId = HttpContext.User.GetUserId();
+            string? email = HttpContext.User.FindFirstValue(ClaimTypes.Email);
+            activityLogger.Log(ActivityAction.Logout, userId, email);
+        }
+
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity());
         IssueCsrfToken();

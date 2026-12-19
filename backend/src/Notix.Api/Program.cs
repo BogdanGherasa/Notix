@@ -1,18 +1,36 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Notix.Api.Configuration;
 using Notix.Api.Data;
 using Notix.Api.Data.Seeding;
 using Notix.Api.Exceptions.Middleware;
+using Notix.Api.Logging;
 using Notix.Api.Repositories;
 using Notix.Api.Security.Authentication;
 using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
 using Notix.Api.Services.Interfaces;
+using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddNotixOptions(builder.Configuration, builder.Environment);
+
+builder.Host.UseSerilog((context, services, configuration) =>
+{
+    string logsRoot = services.GetRequiredService<IOptions<LogsOptions>>().Value.Root;
+
+    configuration
+        .MinimumLevel.Information()
+        .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+        .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
+        .WriteTo.Console()
+        .WriteTo.File(Path.Combine(logsRoot, "app-.log"),
+            rollingInterval: RollingInterval.Day,
+            retainedFileCountLimit: 14);
+});
 
 builder.Services.AddDbContext<NotixDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
@@ -20,6 +38,8 @@ builder.Services.AddDbContext<NotixDbContext>(options =>
 builder.Services.AddNotixRepositories();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IActivityLogger, SerilogActivityLogger>();
 
 builder.Services.AddNotixAuthentication(builder.Environment);
 builder.Services.AddNotixRateLimiting();
