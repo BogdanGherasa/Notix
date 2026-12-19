@@ -6,6 +6,7 @@ using Notix.Api.Models.Dtos.Auth;
 using Notix.Api.Models.Entities;
 using Notix.Api.Models.Enums;
 using Notix.Api.Repositories.Interfaces;
+using Notix.Api.Security.Captcha;
 using Notix.Api.Services.Interfaces;
 
 namespace Notix.Api.Services.Implementations;
@@ -16,17 +17,21 @@ public class AuthService : IAuthService
 
     private readonly IUserRepository userRepository;
     private readonly IActivityLogger activityLogger;
+    private readonly ICaptchaVerifier captchaVerifier;
     private readonly PasswordHasher<User> passwordHasher;
 
-    public AuthService(IUserRepository userRepository, IActivityLogger activityLogger)
+    public AuthService(IUserRepository userRepository, IActivityLogger activityLogger, ICaptchaVerifier captchaVerifier)
     {
         this.userRepository = userRepository;
         this.activityLogger = activityLogger;
+        this.captchaVerifier = captchaVerifier;
         this.passwordHasher = new PasswordHasher<User>();
     }
 
     public async Task<User> RegisterAsync(RegisterRequest request)
     {
+        await EnsureCaptchaAsync(request.CaptchaToken);
+
         string email = request.Email.Trim().ToLowerInvariant();
         string displayName = request.DisplayName.Trim();
 
@@ -82,6 +87,8 @@ public class AuthService : IAuthService
 
     public async Task<User> LoginAsync(LoginRequest request)
     {
+        await EnsureCaptchaAsync(request.CaptchaToken);
+
         User? user = await userRepository.GetByEmailAsync(request.Email);
         if (user == null)
         {
@@ -115,6 +122,19 @@ public class AuthService : IAuthService
         }
 
         return user;
+    }
+
+    private async Task EnsureCaptchaAsync(string? token)
+    {
+        bool isHuman = await captchaVerifier.VerifyAsync(token);
+        if (!isHuman)
+        {
+            Dictionary<string, string> errors = new Dictionary<string, string>
+            {
+                ["captcha"] = "Please confirm you are not a robot."
+            };
+            throw new ValidationException("Please confirm you are not a robot.", errors);
+        }
     }
 
     private static bool IsValidEmail(string email)

@@ -8,6 +8,7 @@ using Notix.Api.Exceptions.Middleware;
 using Notix.Api.Logging;
 using Notix.Api.Repositories;
 using Notix.Api.Security.Authentication;
+using Notix.Api.Security.Captcha;
 using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
 using Notix.Api.Services.Interfaces;
@@ -40,6 +41,10 @@ builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IActivityLogger, SerilogActivityLogger>();
+builder.Services.AddHttpClient<ICaptchaVerifier, RecaptchaVerifier>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 builder.Services.AddNotixAuthentication(builder.Environment);
 builder.Services.AddNotixRateLimiting();
