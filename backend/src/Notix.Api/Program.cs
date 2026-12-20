@@ -46,6 +46,7 @@ builder.Services.AddDbContext<NotixDbContext>(options =>
 builder.Services.AddNotixRepositories();
 builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IActivityLogger, SerilogActivityLogger>();
 builder.Services.AddHttpClient<ICaptchaVerifier, RecaptchaVerifier>(client =>
