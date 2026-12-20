@@ -81,6 +81,27 @@ public class CatalogService : ICatalogService
         return reviews.Select(ReviewResponse.FromReview).ToList();
     }
 
+    public async Task<string> GetCoverFileNameAsync(int materialId, int? userId, UserRole? role)
+    {
+        Material material = await GetVisibleMaterialAsync(materialId, userId, role);
+        return material.CoverFileName;
+    }
+
+    public async Task<string> GetPreviewFileNameAsync(int materialId, int sortOrder, int? userId, UserRole? role)
+    {
+        Material material = await GetVisibleMaterialAsync(materialId, userId, role);
+
+        foreach (MaterialPreview preview in material.Previews)
+        {
+            if (preview.SortOrder == sortOrder)
+            {
+                return preview.FileName;
+            }
+        }
+
+        throw new NotFoundException("Preview not found.");
+    }
+
     private async Task<Material> GetVisibleMaterialAsync(int materialId, int? userId, UserRole? role)
     {
         Material? material = await materialRepository.GetDetailsAsync(materialId);

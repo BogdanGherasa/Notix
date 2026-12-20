@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
+using Notix.Api.Exceptions.Common;
 using Notix.Api.Models.Dtos.Catalog;
 using Notix.Api.Repositories.Common;
 using Notix.Api.Security.Authorization;
 using Notix.Api.Services.Interfaces;
+using Notix.Api.Storage;
 
 namespace Notix.Api.Controllers;
 
@@ -11,10 +13,12 @@ namespace Notix.Api.Controllers;
 public class MaterialsController : ControllerBase
 {
     private readonly ICatalogService catalogService;
+    private readonly IFileStorage fileStorage;
 
-    public MaterialsController(ICatalogService catalogService)
+    public MaterialsController(ICatalogService catalogService, IFileStorage fileStorage)
     {
         this.catalogService = catalogService;
+        this.fileStorage = fileStorage;
     }
 
     [HttpGet]
@@ -53,5 +57,32 @@ public class MaterialsController : ControllerBase
         List<ReviewResponse> reviews = await catalogService.GetReviewsAsync(
             id, HttpContext.User.GetUserIdOrNull(), HttpContext.User.GetRoleOrNull());
         return Ok(reviews);
+    }
+
+    [HttpGet("{id:int}/cover")]
+    public async Task<IActionResult> GetCover(int id)
+    {
+        string fileName = await catalogService.GetCoverFileNameAsync(
+            id, HttpContext.User.GetUserIdOrNull(), HttpContext.User.GetRoleOrNull());
+        return ImageFile(fileName);
+    }
+
+    [HttpGet("{id:int}/previews/{sortOrder:int}")]
+    public async Task<IActionResult> GetPreview(int id, int sortOrder)
+    {
+        string fileName = await catalogService.GetPreviewFileNameAsync(
+            id, sortOrder, HttpContext.User.GetUserIdOrNull(), HttpContext.User.GetRoleOrNull());
+        return ImageFile(fileName);
+    }
+
+    private IActionResult ImageFile(string fileName)
+    {
+        if (!fileStorage.Exists(StorageFolder.Images, fileName))
+        {
+            throw new NotFoundException("Image not found.");
+        }
+
+        Stream stream = fileStorage.OpenRead(StorageFolder.Images, fileName);
+        return File(stream, "image/jpeg");
     }
 }

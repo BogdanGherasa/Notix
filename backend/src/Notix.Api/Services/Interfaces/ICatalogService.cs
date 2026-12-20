@@ -15,4 +15,8 @@ public interface ICatalogService
     Task<List<MaterialCardResponse>> GetSimilarAsync(int materialId, int? userId, UserRole? role);
 
     Task<List<ReviewResponse>> GetReviewsAsync(int materialId, int? userId, UserRole? role);
+
+    Task<string> GetCoverFileNameAsync(int materialId, int? userId, UserRole? role);
+
+    Task<string> GetPreviewFileNameAsync(int materialId, int sortOrder, int? userId, UserRole? role);
 }

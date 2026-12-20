@@ -15,6 +15,7 @@ using Notix.Api.Security.Headers;
 using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
 using Notix.Api.Services.Interfaces;
+using Notix.Api.Storage;
 using Serilog;
 using Serilog.Events;
 
@@ -51,6 +52,7 @@ builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddSingleton<PdfFileValidator>();
 builder.Services.AddSingleton<ImageFileValidator>();
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IActivityLogger, SerilogActivityLogger>();
 builder.Services.AddHttpClient<ICaptchaVerifier, RecaptchaVerifier>(client =>
