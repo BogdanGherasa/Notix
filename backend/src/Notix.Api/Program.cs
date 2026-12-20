@@ -9,6 +9,7 @@ using Notix.Api.Logging;
 using Notix.Api.Repositories;
 using Notix.Api.Security.Authentication;
 using Notix.Api.Security.Captcha;
+using Notix.Api.Security.Headers;
 using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
 using Notix.Api.Services.Interfaces;
@@ -16,6 +17,11 @@ using Serilog;
 using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+});
 
 builder.Services.AddNotixOptions(builder.Configuration, builder.Environment);
 
@@ -68,6 +74,7 @@ using (var scope = app.Services.CreateScope())
 
 app.UseForwardedHeaders();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
