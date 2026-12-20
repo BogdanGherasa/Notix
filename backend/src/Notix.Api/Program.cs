@@ -10,6 +10,7 @@ using Notix.Api.Logging;
 using Notix.Api.Repositories;
 using Notix.Api.Security.Authentication;
 using Notix.Api.Security.Captcha;
+using Notix.Api.Security.FileValidation;
 using Notix.Api.Security.Headers;
 using Notix.Api.Security.RateLimiting;
 using Notix.Api.Services.Implementations;
@@ -48,6 +49,8 @@ builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddSingleton<PdfFileValidator>();
+builder.Services.AddSingleton<ImageFileValidator>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IActivityLogger, SerilogActivityLogger>();
 builder.Services.AddHttpClient<ICaptchaVerifier, RecaptchaVerifier>(client =>
