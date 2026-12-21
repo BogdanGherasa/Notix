@@ -5,7 +5,7 @@ namespace Notix.Api.Models.Dtos.Catalog;
 public sealed record MaterialCardResponse(
     int Id,
     string Title,
-    int PriceBani,
+    int Price,
     string CategoryName,
     string SubjectName,
     int StudyYear,
@@ -18,7 +18,7 @@ public sealed record MaterialCardResponse(
         return new MaterialCardResponse(
             Id: material.Id,
             Title: material.Title,
-            PriceBani: material.PriceBani,
+            Price: material.Price,
             CategoryName: material.Category.Name,
             SubjectName: material.Subject.Name,
             StudyYear: material.Subject.StudyYear,

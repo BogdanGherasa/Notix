@@ -16,7 +16,7 @@ public class Material : BaseEntity
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 
-    public int PriceBani { get; set; }
+    public int Price { get; set; }
     public int PageCount { get; set; }
     public long FileSizeBytes { get; set; }
 

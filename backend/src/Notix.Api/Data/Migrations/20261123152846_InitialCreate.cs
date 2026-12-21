@@ -203,7 +203,7 @@ namespace Notix.Api.Data.Migrations
                     CategoryId = table.Column<int>(type: "INTEGER", nullable: false),
                     Title = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Description = table.Column<string>(type: "TEXT", maxLength: 3000, nullable: false),
-                    PriceBani = table.Column<int>(type: "INTEGER", nullable: false),
+                    Price = table.Column<int>(type: "INTEGER", nullable: false),
                     PageCount = table.Column<int>(type: "INTEGER", nullable: false),
                     FileSizeBytes = table.Column<long>(type: "INTEGER", nullable: false),
                     PdfFileName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
@@ -218,7 +218,7 @@ namespace Notix.Api.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Materials", x => x.Id);
-                    table.CheckConstraint("CK_Materials_PriceBani", "\"PriceBani\" BETWEEN 200 AND 50000");
+                    table.CheckConstraint("CK_Materials_Price", "\"Price\" BETWEEN 200 AND 50000");
                     table.CheckConstraint("CK_Materials_Status", "\"Status\" IN (1, 2, 3)");
                     table.ForeignKey(
                         name: "FK_Materials_Categories_CategoryId",
@@ -320,7 +320,7 @@ namespace Notix.Api.Data.Migrations
                         .Annotation("Sqlite:Autoincrement", true),
                     OrderId = table.Column<int>(type: "INTEGER", nullable: false),
                     MaterialId = table.Column<int>(type: "INTEGER", nullable: false),
-                    UnitPriceBani = table.Column<int>(type: "INTEGER", nullable: false),
+                    UnitPrice = table.Column<int>(type: "INTEGER", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>

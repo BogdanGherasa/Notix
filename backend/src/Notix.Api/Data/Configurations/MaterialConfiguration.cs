@@ -10,7 +10,7 @@ public class MaterialConfiguration : IEntityTypeConfiguration<Material>
     {
         builder.ToTable("Materials", t =>
         {
-            t.HasCheckConstraint("CK_Materials_PriceBani", "\"PriceBani\" BETWEEN 200 AND 50000");
+            t.HasCheckConstraint("CK_Materials_Price", "\"Price\" BETWEEN 200 AND 50000");
             t.HasCheckConstraint("CK_Materials_Status", "\"Status\" IN (1, 2, 3)");
         });
 

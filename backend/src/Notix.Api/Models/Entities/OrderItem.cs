@@ -8,5 +8,5 @@ public class OrderItem : BaseEntity
     public int MaterialId { get; set; }
     public Material Material { get; set; } = null!;
 
-    public int UnitPriceBani { get; set; }
+    public int UnitPrice { get; set; }
 }

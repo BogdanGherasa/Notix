@@ -50,6 +50,7 @@ builder.Services.AddScoped<DbSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
+builder.Services.AddScoped<IMaterialService, MaterialService>();
 builder.Services.AddSingleton<PdfFileValidator>();
 builder.Services.AddSingleton<ImageFileValidator>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();

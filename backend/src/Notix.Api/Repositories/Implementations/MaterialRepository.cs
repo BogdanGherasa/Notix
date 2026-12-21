@@ -28,10 +28,10 @@ public class MaterialRepository(NotixDbContext db) : Repository<Material>(db), I
             materials = materials.Where(m => m.Subject.FacultyId == facultyId);
         if (query.CategoryId is int categoryId)
             materials = materials.Where(m => m.CategoryId == categoryId);
-        if (query.MinPriceBani is int minPrice)
-            materials = materials.Where(m => m.PriceBani >= minPrice);
-        if (query.MaxPriceBani is int maxPrice)
-            materials = materials.Where(m => m.PriceBani <= maxPrice);
+        if (query.MinPrice is int minPrice)
+            materials = materials.Where(m => m.Price >= minPrice);
+        if (query.MaxPrice is int maxPrice)
+            materials = materials.Where(m => m.Price <= maxPrice);
 
         var total = await materials.CountAsync();
 
@@ -68,6 +68,36 @@ public class MaterialRepository(NotixDbContext db) : Repository<Material>(db), I
             .Take(count))
         .ToListAsync();
 
+    public Task<List<SellerMaterialSummary>> GetSellerMaterialsAsync(int sellerId) => Set
+        .Where(m => m.SellerId == sellerId)
+        .OrderByDescending(m => m.CreatedAt)
+        .ThenByDescending(m => m.Id)
+        .Select(m => new SellerMaterialSummary(
+            m.Id,
+            m.Title,
+            m.Status,
+            m.RejectionReason,
+            m.IsDeleted,
+            m.Price,
+            m.CreatedAt,
+            m.OrderItems.Count(i => i.Order.Status == OrderStatus.Paid),
+            m.OrderItems.Where(i => i.Order.Status == OrderStatus.Paid).Sum(i => i.UnitPrice)))
+        .ToListAsync();
+
+    public Task<List<Tag>> GetTagsByNamesAsync(IReadOnlyCollection<string> names) => Db.Tags
+        .Where(t => names.Contains(t.Name))
+        .ToListAsync();
+
+    public void RemovePreview(MaterialPreview preview)
+    {
+        Db.MaterialPreviews.Remove(preview);
+    }
+
+    public void RemoveMaterialTag(MaterialTag materialTag)
+    {
+        Db.MaterialTags.Remove(materialTag);
+    }
+
     private IQueryable<Material> Published() =>
         Set.Where(m => m.Status == MaterialStatus.Approved && !m.IsDeleted);
 
@@ -78,8 +108,8 @@ public class MaterialRepository(NotixDbContext db) : Repository<Material>(db), I
 
     private static IQueryable<Material> Sorted(IQueryable<Material> materials, MaterialSort sort) => sort switch
     {
-        MaterialSort.PriceAsc => materials.OrderBy(m => m.PriceBani).ThenBy(m => m.Id),
-        MaterialSort.PriceDesc => materials.OrderByDescending(m => m.PriceBani).ThenBy(m => m.Id),
+        MaterialSort.PriceAsc => materials.OrderBy(m => m.Price).ThenBy(m => m.Id),
+        MaterialSort.PriceDesc => materials.OrderByDescending(m => m.Price).ThenBy(m => m.Id),
         MaterialSort.Title => materials.OrderBy(m => m.Title).ThenBy(m => m.Id),
         _ => materials.OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
     };

@@ -168,7 +168,7 @@ namespace Notix.Api.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("PriceBani")
+                    b.Property<int>("Price")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("RejectionReason")
@@ -202,7 +202,7 @@ namespace Notix.Api.Data.Migrations
 
                     b.ToTable("Materials", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Materials_PriceBani", "\"PriceBani\" BETWEEN 200 AND 50000");
+                            t.HasCheckConstraint("CK_Materials_Price", "\"Price\" BETWEEN 200 AND 50000");
 
                             t.HasCheckConstraint("CK_Materials_Status", "\"Status\" IN (1, 2, 3)");
                         });
@@ -304,7 +304,7 @@ namespace Notix.Api.Data.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("UnitPriceBani")
+                    b.Property<int>("UnitPrice")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

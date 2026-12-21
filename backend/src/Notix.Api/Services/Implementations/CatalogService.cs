@@ -11,7 +11,7 @@ namespace Notix.Api.Services.Implementations;
 public class CatalogService : ICatalogService
 {
     private const int MaxSearchLength = 100;
-    private const decimal MaxPriceFilterLei = 10000;
+    private const decimal MaxPriceFilter = 10000;
 
     private readonly IMaterialRepository materialRepository;
     private readonly IReviewRepository reviewRepository;
@@ -38,8 +38,8 @@ public class CatalogService : ICatalogService
             UniversityId = request.UniversityId,
             FacultyId = request.FacultyId,
             CategoryId = request.CategoryId,
-            MinPriceBani = LeiToBani(request.MinPrice),
-            MaxPriceBani = LeiToBani(request.MaxPrice),
+            MinPrice = ConvertToStoredPrice(request.MinPrice),
+            MaxPrice = ConvertToStoredPrice(request.MaxPrice),
             Sort = ParseSort(request.Sort),
             Page = request.Page
         };
@@ -169,14 +169,14 @@ public class CatalogService : ICatalogService
         return trimmed;
     }
 
-    private static int? LeiToBani(decimal? lei)
+    private static int? ConvertToStoredPrice(decimal? price)
     {
-        if (lei == null)
+        if (price == null)
         {
             return null;
         }
 
-        decimal clamped = Math.Clamp(lei.Value, 0, MaxPriceFilterLei);
+        decimal clamped = Math.Clamp(price.Value, 0, MaxPriceFilter);
         return (int)Math.Round(clamped * 100);
     }
 
