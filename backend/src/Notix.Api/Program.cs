@@ -52,6 +52,8 @@ builder.Services.AddScoped<ILookupService, LookupService>();
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IMaterialService, MaterialService>();
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IPaymentService, StripePaymentService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddSingleton<PdfFileValidator>();
 builder.Services.AddSingleton<ImageFileValidator>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
