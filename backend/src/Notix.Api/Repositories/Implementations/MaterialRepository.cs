@@ -98,6 +98,24 @@ public class MaterialRepository(NotixDbContext db) : Repository<Material>(db), I
         Db.MaterialTags.Remove(materialTag);
     }
 
+    public Task<List<Material>> GetForAdminAsync(MaterialStatus? status)
+    {
+        IQueryable<Material> materials = Set;
+        if (status != null)
+        {
+            materials = materials.Where(m => m.Status == status.Value);
+        }
+
+        return materials
+            .Include(m => m.Seller)
+            .Include(m => m.Category)
+            .Include(m => m.Subject).ThenInclude(s => s.Faculty).ThenInclude(f => f.University)
+            .OrderByDescending(m => m.CreatedAt)
+            .ThenByDescending(m => m.Id)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
     private IQueryable<Material> Published() =>
         Set.Where(m => m.Status == MaterialStatus.Approved && !m.IsDeleted);
 

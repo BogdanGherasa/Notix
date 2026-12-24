@@ -19,7 +19,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email).IsRequired().HasMaxLength(254);
         builder.Property(u => u.PasswordHash).IsRequired().HasMaxLength(256);
         builder.Property(u => u.DisplayName).IsRequired().HasMaxLength(50);
-        builder.Property(u => u.SecurityStamp).IsRequired().HasMaxLength(36);
 
         builder.HasIndex(u => u.Email).IsUnique();
     }

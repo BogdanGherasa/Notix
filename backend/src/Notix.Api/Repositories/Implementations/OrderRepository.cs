@@ -16,4 +16,14 @@ public class OrderRepository(NotixDbContext db) : Repository<Order>(db), IOrderR
         .AnyAsync(i => i.MaterialId == materialId
                        && i.Order.BuyerId == userId
                        && i.Order.Status == OrderStatus.Paid);
+
+    public Task<List<OrderItem>> GetPaidItemsAsync(int buyerId) => Db.OrderItems
+        .Where(i => i.Order.BuyerId == buyerId && i.Order.Status == OrderStatus.Paid)
+        .Include(i => i.Order)
+        .Include(i => i.Material).ThenInclude(m => m.Category)
+        .Include(i => i.Material).ThenInclude(m => m.Subject).ThenInclude(s => s.Faculty).ThenInclude(f => f.University)
+        .OrderByDescending(i => i.Order.PaidAt)
+        .ThenByDescending(i => i.Id)
+        .AsNoTracking()
+        .ToListAsync();
 }

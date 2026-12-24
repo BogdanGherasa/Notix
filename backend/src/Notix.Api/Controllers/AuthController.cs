@@ -69,10 +69,15 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
-    [Authorize(Policy = Policies.AnyUser)]
+    [AllowAnonymous]
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
+        if (HttpContext.User.Identity?.IsAuthenticated != true)
+        {
+            return NoContent();
+        }
+
         int userId = HttpContext.User.GetUserId();
         User user = await authService.GetUserAsync(userId);
         return Ok(CurrentUserResponse.FromUser(user));

@@ -26,15 +26,9 @@ public static class OptionsServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddOptions<SmtpOptions>()
-            .Bind(configuration.GetSection(SmtpOptions.SectionName))
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
         services.AddOptions<AdminOptions>().Bind(configuration.GetSection(AdminOptions.SectionName));
         services.AddOptions<StripeOptions>().Bind(configuration.GetSection(StripeOptions.SectionName));
         services.AddOptions<RecaptchaOptions>().Bind(configuration.GetSection(RecaptchaOptions.SectionName));
-        services.AddOptions<ContactOptions>().Bind(configuration.GetSection(ContactOptions.SectionName));
 
         return services;
     }
@@ -50,8 +44,6 @@ public static class OptionsServiceCollectionExtensions
         var admin = sp.GetRequiredService<IOptions<AdminOptions>>().Value;
         var stripe = sp.GetRequiredService<IOptions<StripeOptions>>().Value;
         var recaptcha = sp.GetRequiredService<IOptions<RecaptchaOptions>>().Value;
-        var smtp = sp.GetRequiredService<IOptions<SmtpOptions>>().Value;
-        var contact = sp.GetRequiredService<IOptions<ContactOptions>>().Value;
 
         var connectionString = app.Configuration.GetConnectionString("Default");
 
@@ -63,11 +55,6 @@ public static class OptionsServiceCollectionExtensions
         logger.LogInformation("Admin: Email = {AdminEmail}, Password = {AdminPassword}", Plain(admin.Email), Secret(admin.Password));
         logger.LogInformation("Stripe: SecretKey = {StripeSecretKey}, WebhookSecret = {StripeWebhookSecret}", Secret(stripe.SecretKey), Secret(stripe.WebhookSecret));
         logger.LogInformation("Recaptcha: SiteKey = {RecaptchaSiteKey}, SecretKey = {RecaptchaSecretKey}", Plain(recaptcha.SiteKey), Secret(recaptcha.SecretKey));
-        logger.LogInformation(
-            "Smtp: Host = {SmtpHost}, Port = {SmtpPort}, User = {SmtpUser}, Password = {SmtpPassword}, From = {FromName} <{FromEmail}>, Mode = {SmtpMode}",
-            Plain(smtp.Host), smtp.Port, Plain(smtp.User), Secret(smtp.Password), smtp.FromName, Plain(smtp.FromEmail),
-            smtp.IsConfigured ? "SMTP" : "log only");
-        logger.LogInformation("Contact:TeamEmail = {TeamEmail}", Plain(contact.TeamEmail));
     }
 
     private static string ResolvePath(string contentRoot, string path) =>

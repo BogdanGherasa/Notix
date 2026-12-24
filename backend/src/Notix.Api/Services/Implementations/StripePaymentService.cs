@@ -11,6 +11,7 @@ namespace Notix.Api.Services.Implementations;
 public class StripePaymentService : IPaymentService
 {
     private const string Currency = "ron";
+    private const string PaidStatus = "paid";
 
     private readonly StripeOptions stripeOptions;
     private readonly AppOptions appOptions;
@@ -60,6 +61,50 @@ public class StripePaymentService : IPaymentService
         Session session = await client.V1.Checkout.Sessions.CreateAsync(options);
 
         return new CheckoutSession(session.Id, session.Url);
+    }
+
+    public async Task<bool> IsSessionPaidAsync(string sessionId)
+    {
+        StripeClient client = CreateClient();
+        Session session = await client.V1.Checkout.Sessions.GetAsync(sessionId);
+
+        return session.PaymentStatus == PaidStatus;
+    }
+
+    public PaymentEvent ReadWebhookEvent(string json, string signature)
+    {
+        if (string.IsNullOrWhiteSpace(stripeOptions.WebhookSecret))
+        {
+            throw new PaymentException("Payment notifications are not configured.");
+        }
+
+        Event stripeEvent;
+        try
+        {
+            stripeEvent = EventUtility.ConstructEvent(json, signature, stripeOptions.WebhookSecret, throwOnApiVersionMismatch: false);
+        }
+        catch (StripeException)
+        {
+            throw new ValidationException("Invalid webhook signature.");
+        }
+
+        Session? session = stripeEvent.Data.Object as Session;
+        if (session == null)
+        {
+            return new PaymentEvent(PaymentEventType.Other, null);
+        }
+
+        if (stripeEvent.Type == EventTypes.CheckoutSessionCompleted && session.PaymentStatus == PaidStatus)
+        {
+            return new PaymentEvent(PaymentEventType.SessionPaid, session.Id);
+        }
+
+        if (stripeEvent.Type == EventTypes.CheckoutSessionExpired)
+        {
+            return new PaymentEvent(PaymentEventType.SessionExpired, session.Id);
+        }
+
+        return new PaymentEvent(PaymentEventType.Other, session.Id);
     }
 
     private StripeClient CreateClient()

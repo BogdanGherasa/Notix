@@ -1,4 +1,3 @@
-using System.Globalization;
 using Notix.Api.Exceptions.Common;
 using Notix.Api.Logging;
 using Notix.Api.Models.Dtos.Seller;
@@ -7,6 +6,7 @@ using Notix.Api.Models.Enums;
 using Notix.Api.Repositories.Common;
 using Notix.Api.Repositories.Interfaces;
 using Notix.Api.Security.FileValidation;
+using Notix.Api.Services.Common;
 using Notix.Api.Services.Interfaces;
 using Notix.Api.Storage;
 
@@ -16,8 +16,6 @@ public class MaterialService : IMaterialService
 {
     private const int MaxPreviews = 4;
     private const int MaxTags = 10;
-    private const decimal MinPrice = 2;
-    private const decimal MaxPrice = 500;
 
     private readonly IMaterialRepository materialRepository;
     private readonly ILookupRepository lookupRepository;
@@ -241,10 +239,10 @@ public class MaterialService : IMaterialService
             errors["description"] = "The description must have 20-3000 characters.";
         }
 
-        bool priceIsValid = TryParsePrice(request.Price, out int price);
+        bool priceIsValid = PriceParser.TryParse(request.Price, out int price);
         if (!priceIsValid)
         {
-            errors["price"] = "The price must be between 2 and 500 RON, with at most 2 decimals.";
+            errors["price"] = PriceParser.ErrorMessage;
         }
 
         Subject? subject = await lookupRepository.GetSubjectAsync(request.SubjectId);
@@ -383,26 +381,6 @@ public class MaterialService : IMaterialService
         {
             fileStorage.Delete(StorageFolder.Images, imageFileName);
         }
-    }
-
-    private static bool TryParsePrice(string text, out int price)
-    {
-        price = 0;
-
-        string normalized = text.Trim().Replace(',', '.');
-        bool isNumber = decimal.TryParse(normalized, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal value);
-        if (!isNumber)
-        {
-            return false;
-        }
-
-        if (value < MinPrice || value > MaxPrice || decimal.Round(value, 2) != value)
-        {
-            return false;
-        }
-
-        price = (int)(value * 100);
-        return true;
     }
 
     private static List<string> ParseTags(string? tags)

@@ -1,4 +1,5 @@
 using Notix.Api.Models.Entities;
+using Notix.Api.Models.Enums;
 using Notix.Api.Repositories.Common;
 
 namespace Notix.Api.Repositories.Interfaces;
@@ -13,4 +14,5 @@ public interface IMaterialRepository : IRepository<Material>
     Task<List<Tag>> GetTagsByNamesAsync(IReadOnlyCollection<string> names);
     void RemovePreview(MaterialPreview preview);
     void RemoveMaterialTag(MaterialTag materialTag);
+    Task<List<Material>> GetForAdminAsync(MaterialStatus? status);
 }

@@ -40,4 +40,15 @@ public class CheckoutController : ControllerBase
         CheckoutResponse response = new CheckoutResponse(result.Url!);
         return Ok(response);
     }
+
+    [HttpGet("confirm")]
+    public async Task<IActionResult> Confirm([FromQuery(Name = "session_id")] string? sessionId)
+    {
+        int buyerId = HttpContext.User.GetUserId();
+
+        string status = await orderService.ConfirmFromReturnAsync(buyerId, sessionId);
+
+        ConfirmCheckoutResponse response = new ConfirmCheckoutResponse(status);
+        return Ok(response);
+    }
 }

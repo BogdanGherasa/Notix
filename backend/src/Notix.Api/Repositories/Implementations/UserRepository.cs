@@ -19,5 +19,11 @@ public class UserRepository(NotixDbContext db) : Repository<User>(db), IUserRepo
         return Set.AnyAsync(u => u.Email == normalized);
     }
 
+    public Task<List<User>> GetAllOrderedAsync() => Set
+        .OrderByDescending(u => u.CreatedAt)
+        .ThenByDescending(u => u.Id)
+        .AsNoTracking()
+        .ToListAsync();
+
     private static string Normalize(string email) => email.Trim().ToLowerInvariant();
 }

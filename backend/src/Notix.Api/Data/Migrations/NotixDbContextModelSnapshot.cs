@@ -317,38 +317,6 @@ namespace Notix.Api.Data.Migrations
                     b.ToTable("OrderItems", (string)null);
                 });
 
-            modelBuilder.Entity("Notix.Api.Models.Entities.PasswordResetToken", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("ExpiresAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TokenHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("UsedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TokenHash");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("PasswordResetTokens", (string)null);
-                });
-
             modelBuilder.Entity("Notix.Api.Models.Entities.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -497,11 +465,6 @@ namespace Notix.Api.Data.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("SecurityStamp")
-                        .IsRequired()
-                        .HasMaxLength(36)
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -642,17 +605,6 @@ namespace Notix.Api.Data.Migrations
                     b.Navigation("Order");
                 });
 
-            modelBuilder.Entity("Notix.Api.Models.Entities.PasswordResetToken", b =>
-                {
-                    b.HasOne("Notix.Api.Models.Entities.User", "User")
-                        .WithMany("PasswordResetTokens")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Notix.Api.Models.Entities.Review", b =>
                 {
                     b.HasOne("Notix.Api.Models.Entities.User", "Buyer")
@@ -733,8 +685,6 @@ namespace Notix.Api.Data.Migrations
                     b.Navigation("Materials");
 
                     b.Navigation("Orders");
-
-                    b.Navigation("PasswordResetTokens");
 
                     b.Navigation("Reviews");
                 });

@@ -26,4 +26,9 @@ public class ReviewRepository(NotixDbContext db) : Repository<Review>(db), IRevi
         var average = await reviews.AverageAsync(r => (double?)r.Rating);
         return new RatingSummary(average, count);
     }
+
+    public Task<List<int>> GetReviewedMaterialIdsAsync(int buyerId) => Set
+        .Where(r => r.BuyerId == buyerId)
+        .Select(r => r.MaterialId)
+        .ToListAsync();
 }

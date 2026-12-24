@@ -96,6 +96,88 @@ public class OrderService : IOrderService
         return new CheckoutResult(false, session.Url, removedMaterials);
     }
 
+    public async Task<string> ConfirmFromReturnAsync(int buyerId, string? sessionId)
+    {
+        if (string.IsNullOrWhiteSpace(sessionId))
+        {
+            throw new ValidationException("The payment session is missing.");
+        }
+
+        Order? order = await orderRepository.GetByStripeSessionIdAsync(sessionId);
+        if (order == null || order.BuyerId != buyerId)
+        {
+            throw new NotFoundException("Order not found.");
+        }
+
+        if (order.Status == OrderStatus.Pending)
+        {
+            bool isPaid = await paymentService.IsSessionPaidAsync(sessionId);
+            if (isPaid)
+            {
+                await MarkAsPaidAsync(order);
+            }
+        }
+
+        return order.Status.ToString();
+    }
+
+    public async Task HandleWebhookAsync(string json, string signature)
+    {
+        PaymentEvent paymentEvent = paymentService.ReadWebhookEvent(json, signature);
+        if (paymentEvent.SessionId == null)
+        {
+            return;
+        }
+
+        Order? order = await orderRepository.GetByStripeSessionIdAsync(paymentEvent.SessionId);
+        if (order == null)
+        {
+            return;
+        }
+
+        if (paymentEvent.Type == PaymentEventType.SessionPaid)
+        {
+            await MarkAsPaidAsync(order);
+        }
+        else if (paymentEvent.Type == PaymentEventType.SessionExpired)
+        {
+            await MarkAsCanceledAsync(order);
+        }
+    }
+
+    private async Task MarkAsPaidAsync(Order order)
+    {
+        if (order.Status == OrderStatus.Paid)
+        {
+            return;
+        }
+
+        order.Status = OrderStatus.Paid;
+        order.PaidAt = DateTime.UtcNow;
+
+        List<int> materialIds = new List<int>();
+        foreach (OrderItem item in order.Items)
+        {
+            materialIds.Add(item.MaterialId);
+        }
+
+        await cartRepository.RemoveItemsAsync(order.BuyerId, materialIds);
+        await orderRepository.SaveChangesAsync();
+
+        activityLogger.Log(ActivityAction.OrderPaid, order.BuyerId, null, "Order " + order.Id);
+    }
+
+    private async Task MarkAsCanceledAsync(Order order)
+    {
+        if (order.Status != OrderStatus.Pending)
+        {
+            return;
+        }
+
+        order.Status = OrderStatus.Canceled;
+        await orderRepository.SaveChangesAsync();
+    }
+
     private async Task<bool> CanBuyAsync(int buyerId, Material material)
     {
         if (material.Status != MaterialStatus.Approved || material.IsDeleted)

@@ -1,8 +1,13 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Notix.Api.Exceptions.Common;
 using Notix.Api.Models.Dtos.Catalog;
+using Notix.Api.Models.Dtos.Reviews;
+using Notix.Api.Models.Enums;
 using Notix.Api.Repositories.Common;
 using Notix.Api.Security.Authorization;
+using Notix.Api.Services.Common;
 using Notix.Api.Services.Interfaces;
 using Notix.Api.Storage;
 
@@ -13,11 +18,19 @@ namespace Notix.Api.Controllers;
 public class MaterialsController : ControllerBase
 {
     private readonly ICatalogService catalogService;
+    private readonly ILibraryService libraryService;
+    private readonly IReviewService reviewService;
     private readonly IFileStorage fileStorage;
 
-    public MaterialsController(ICatalogService catalogService, IFileStorage fileStorage)
+    public MaterialsController(
+        ICatalogService catalogService,
+        ILibraryService libraryService,
+        IReviewService reviewService,
+        IFileStorage fileStorage)
     {
         this.catalogService = catalogService;
+        this.libraryService = libraryService;
+        this.reviewService = reviewService;
         this.fileStorage = fileStorage;
     }
 
@@ -73,6 +86,31 @@ public class MaterialsController : ControllerBase
         string fileName = await catalogService.GetPreviewFileNameAsync(
             id, sortOrder, HttpContext.User.GetUserIdOrNull(), HttpContext.User.GetRoleOrNull());
         return ImageFile(fileName);
+    }
+
+    [HttpPost("{id:int}/reviews")]
+    [Authorize(Policy = Policies.BuyerOrSeller)]
+    public async Task<IActionResult> CreateReview(int id, CreateReviewRequest request)
+    {
+        int buyerId = HttpContext.User.GetUserId();
+        string? buyerEmail = HttpContext.User.FindFirstValue(ClaimTypes.Email);
+
+        ReviewResponse review = await reviewService.CreateAsync(id, buyerId, buyerEmail, request);
+        return Created("/api/materials/" + id + "/reviews", review);
+    }
+
+    [HttpGet("{id:int}/download")]
+    [Authorize(Policy = Policies.AnyUser)]
+    public async Task<IActionResult> Download(int id)
+    {
+        int userId = HttpContext.User.GetUserId();
+        UserRole? role = HttpContext.User.GetRoleOrNull();
+        string? email = HttpContext.User.FindFirstValue(ClaimTypes.Email);
+
+        DownloadFile download = await libraryService.GetDownloadAsync(id, userId, role, email);
+
+        Stream stream = fileStorage.OpenRead(StorageFolder.Pdf, download.StoredFileName);
+        return File(stream, "application/pdf", download.DownloadName);
     }
 
     private IActionResult ImageFile(string fileName)

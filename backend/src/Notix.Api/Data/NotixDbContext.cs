@@ -7,7 +7,6 @@ namespace Notix.Api.Data;
 public class NotixDbContext(DbContextOptions<NotixDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
-    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<University> Universities => Set<University>();
     public DbSet<Faculty> Faculties => Set<Faculty>();
     public DbSet<Subject> Subjects => Set<Subject>();

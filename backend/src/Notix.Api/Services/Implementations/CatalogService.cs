@@ -116,7 +116,16 @@ public class CatalogService : ICatalogService
 
         if (!isPublic && !isAuthor && !isAdmin)
         {
-            throw new NotFoundException("Material not found.");
+            bool hasBought = false;
+            if (userId != null)
+            {
+                hasBought = await orderRepository.HasPurchasedAsync(userId.Value, material.Id);
+            }
+
+            if (!hasBought)
+            {
+                throw new NotFoundException("Material not found.");
+            }
         }
 
         return material;

@@ -54,6 +54,12 @@ builder.Services.AddScoped<IMaterialService, MaterialService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IPaymentService, StripePaymentService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<ILibraryService, LibraryService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IAdminMaterialService, AdminMaterialService>();
+builder.Services.AddScoped<IAdminUserService, AdminUserService>();
+builder.Services.AddScoped<IAdminCatalogService, AdminCatalogService>();
+builder.Services.AddSingleton<IActivityLogReader, ActivityLogReader>();
 builder.Services.AddSingleton<PdfFileValidator>();
 builder.Services.AddSingleton<ImageFileValidator>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
@@ -67,7 +73,7 @@ builder.Services.AddHttpClient<ICaptchaVerifier, RecaptchaVerifier>(client =>
 builder.Services.AddNotixAuthentication(builder.Environment);
 builder.Services.AddNotixRateLimiting();
 
-builder.Services.AddControllers(options =>
+builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
