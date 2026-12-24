@@ -12,13 +12,72 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/home.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
-    <h1>Course notes from students, for students</h1>
-    <p class="page-intro">Buy verified PDF notes for your university courses, or sell the notes you wrote yourself.</p>
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Course notes from students, for students</h1>
+        <p class="page-intro">Buy verified PDF notes for your university courses, or sell the notes you wrote yourself.</p>
+        <form class="hero-search" action="/catalog.html" method="get" role="search">
+          <label for="hero-search-input" class="visually-hidden">Search course notes</label>
+          <input id="hero-search-input" type="search" name="search" placeholder="Search by title, for example Linear algebra">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+      </div>
+      <img class="hero-image" src="/img/hero.svg" alt="A stack of course notes with highlighted lines" width="480" height="360">
+    </section>
+
+    <section class="section" aria-labelledby="featured-title">
+      <h2 id="featured-title">Recommended materials</h2>
+      <div id="featured" class="featured"></div>
+    </section>
+
+    <section class="section" aria-labelledby="categories-title">
+      <h2 id="categories-title">Browse by category</h2>
+      <ul id="category-list" class="category-list"></ul>
+    </section>
+
+    <section class="section" aria-labelledby="how-title">
+      <h2 id="how-title">How Notix works</h2>
+      <div class="steps-grid">
+        <div class="steps">
+          <h3>If you want to buy</h3>
+          <ol>
+            <li><strong>Find your course.</strong> Filter the catalog by university, faculty, category and price.</li>
+            <li><strong>Check before you pay.</strong> Look at the cover, the preview pages and the reviews of other students.</li>
+            <li><strong>Pay and download.</strong> Pay by card through Stripe. The PDF appears in your library right away.</li>
+          </ol>
+        </div>
+        <div class="steps">
+          <h3>If you want to sell</h3>
+          <ol>
+            <li><strong>Create a seller account.</strong> It is free and takes a minute.</li>
+            <li><strong>Upload your notes.</strong> Add the PDF, a cover, up to 4 preview pages and your price.</li>
+            <li><strong>Get approved.</strong> We check every file. Approved materials appear in the catalog.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="section" aria-labelledby="stats-title">
+      <h2 id="stats-title">Notix in numbers</h2>
+      <dl class="stats-list">
+        <div><dt>Materials</dt><dd id="stat-materials">–</dd></div>
+        <div><dt>Universities</dt><dd id="stat-universities">–</dd></div>
+        <div><dt>Sellers</dt><dd id="stat-sellers">–</dd></div>
+        <div><dt>Sales</dt><dd id="stat-sales">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="section cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Wrote good notes this semester?</h2>
+      <p>Publish them on Notix and follow every sale from your seller dashboard.</p>
+      <a class="btn btn-primary" href="/register.html?role=Seller">Become a seller</a>
+    </section>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

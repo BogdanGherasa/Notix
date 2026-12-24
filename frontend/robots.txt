@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /seller.html
+Disallow: /seller-material.html
+Disallow: /cart.html
+Disallow: /library.html
+Disallow: /checkout-success.html
+Disallow: /checkout-cancel.html
+Disallow: /internal/
+Disallow: /api/
+
+Sitemap: https://notix.duckdns.org/sitemap.xml

@@ -12,13 +12,48 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/register.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
-    <h1>Create an account</h1>
-    <p class="page-intro">Buy notes for your courses or sell the notes you wrote.</p>
+    <div class="auth-card">
+      <h1>Create an account</h1>
+      <p class="page-intro">It is free. Choose whether you want to buy or sell.</p>
+      <form id="register-form" class="form" novalidate>
+        <p class="form-error" role="alert" hidden></p>
+        <fieldset class="role-choice form-field">
+          <legend>I want to</legend>
+          <label class="role-option">
+            <input type="radio" name="role" value="Buyer" checked>
+            <span><strong>Buy materials</strong> Find and download notes for my courses.</span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="Seller">
+            <span><strong>Sell materials</strong> Publish my own notes. I can also buy.</span>
+          </label>
+        </fieldset>
+        <div class="form-field">
+          <label for="register-name">Display name</label>
+          <input id="register-name" name="displayName" type="text" autocomplete="nickname" minlength="2" maxlength="50" required>
+        </div>
+        <div class="form-field">
+          <label for="register-email">Email</label>
+          <input id="register-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+          <label for="register-password">Password</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="100" required aria-describedby="password-hint">
+          <p id="password-hint" class="form-hint">At least 8 characters, with a letter and a digit.</p>
+        </div>
+        <div class="form-field" data-error-for="captcha">
+          <div id="register-captcha" class="captcha"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="/login.html">Log in</a></p>
+    </div>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

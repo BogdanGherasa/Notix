@@ -19,7 +19,7 @@ const FOOTER_LINKS = [
     { href: '/privacy.html', text: 'Privacy policy' }
 ];
 
-initLayout();
+export const layoutReady = initLayout();
 
 async function initLayout() {
     const requiredRoles = readRequiredRoles();
@@ -28,7 +28,7 @@ async function initLayout() {
     if (requiredRoles !== null) {
         user = await requireRole(requiredRoles);
         if (user === null) {
-            return;
+            return { allowed: false, user: null };
         }
     } else {
         user = await getCurrentUser();
@@ -40,6 +40,8 @@ async function initLayout() {
     if (user !== null && canBuy(user)) {
         await refreshCartBadge();
     }
+
+    return { allowed: true, user: user };
 }
 
 function readRequiredRoles() {

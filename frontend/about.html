@@ -12,13 +12,43 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/about.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
     <h1>About Notix</h1>
-    <p class="page-intro">Who we are and how we check every material before it is published.</p>
+    <p class="page-intro">Notix is a marketplace for course notes written by students, for students.</p>
+
+    <div class="prose">
+      <h2>Who we are</h2>
+      <p>Notix started as a university project at <a href="https://www.unitbv.ro/" rel="noopener">Transilvania University of Brașov</a>. The idea is simple: the best notes for a course are often the ones a student wrote last year. Notix lets that student publish them and lets the next generation find them, organised by university, faculty and subject.</p>
+
+      <h2>How we check every material</h2>
+      <p>Every file goes through two checks before it appears in the catalog:</p>
+      <ol>
+        <li><strong>Automatic file checks.</strong> The server accepts only real PDF, JPG and PNG files, recognised by their content, not by their name, and at most 12 MB each. PDFs that contain scripts, attachments or hidden data are refused. Images are re-encoded, which removes anything hidden inside them.</li>
+        <li><strong>Review by an administrator.</strong> An administrator opens the PDF and checks that it matches the title and description and that it is the seller's own work. Only then is the material approved.</li>
+      </ol>
+
+      <h2>Universities and faculties</h2>
+      <p>These are the universities and faculties you can find materials for right now. The list grows as new sellers join.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Universities and faculties on Notix</caption>
+        <thead>
+          <tr><th scope="col">University</th><th scope="col">City</th><th scope="col">Faculties</th></tr>
+        </thead>
+        <tbody id="universities-body">
+          <tr><td colspan="3">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="section">Ready to start? <a href="/catalog.html">Browse the catalog</a> or <a href="/register.html?role=Seller">create a seller account</a>.</p>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

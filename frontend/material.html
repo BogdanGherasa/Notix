@@ -12,13 +12,47 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/material.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
-    <h1>Material details</h1>
-    <p class="page-intro">Preview pages, details and reviews for this material.</p>
+    <h1 id="material-title">Material details</h1>
+    <div id="material-content" aria-busy="true">
+      <ul id="material-tags" class="tag-list"></ul>
+      <div class="material-layout">
+        <div id="material-gallery" class="material-gallery">
+          <div class="skeleton gallery-skeleton" aria-hidden="true"></div>
+        </div>
+        <div class="material-info">
+          <div id="purchase-box" class="purchase-box">
+            <div class="skeleton skeleton-line" aria-hidden="true"></div>
+          </div>
+          <h2>Details</h2>
+          <div class="table-wrap">
+            <table class="details-table">
+              <caption class="visually-hidden">Material details</caption>
+              <tbody id="details-body"></tbody>
+            </table>
+          </div>
+          <h2>Description</h2>
+          <p id="material-description" class="material-description"></p>
+        </div>
+      </div>
+
+      <section class="section" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Reviews</h2>
+        <div id="rating-summary" class="rating-summary"></div>
+        <div id="review-form-slot"></div>
+        <ul id="review-list" class="review-list"></ul>
+      </section>
+
+      <section id="similar-section" class="section" aria-labelledby="similar-title">
+        <h2 id="similar-title">Similar materials</h2>
+        <ul id="similar-list" class="card-grid"></ul>
+      </section>
+    </div>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

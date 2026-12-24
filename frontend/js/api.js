@@ -147,3 +147,53 @@ export function redirectToLogin() {
     const returnUrl = window.location.pathname + window.location.search;
     window.location.href = '/login.html?returnUrl=' + encodeURIComponent(returnUrl);
 }
+
+export function uploadForm(path, method, formData, onProgress) {
+    return new Promise(function (resolve, reject) {
+        async function start() {
+            await ensureCsrfToken(false);
+
+            const request = new XMLHttpRequest();
+            request.open(method, path);
+            request.withCredentials = true;
+
+            const token = readCookie(CSRF_COOKIE);
+            if (token !== null) {
+                request.setRequestHeader(CSRF_HEADER, token);
+            }
+
+            function handleProgress(event) {
+                if (event.lengthComputable) {
+                    onProgress(Math.round((event.loaded / event.total) * 100));
+                }
+            }
+
+            function handleLoad() {
+                let data = null;
+                try {
+                    data = request.responseText ? JSON.parse(request.responseText) : null;
+                } catch (parseError) {
+                    data = null;
+                }
+
+                if (request.status >= 200 && request.status < 300) {
+                    resolve(data);
+                    return;
+                }
+
+                reject(createError({ ok: false, status: request.status, data: data }, {}));
+            }
+
+            function handleNetworkError() {
+                reject(new ApiError(0, 'The upload failed. Check your connection and try again.'));
+            }
+
+            request.upload.addEventListener('progress', handleProgress);
+            request.addEventListener('load', handleLoad);
+            request.addEventListener('error', handleNetworkError);
+            request.send(formData);
+        }
+
+        start();
+    });
+}

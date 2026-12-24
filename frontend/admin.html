@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin panel | Notix</title>
   <meta name="description" content="Notix administration: moderation, users, catalog data and activity log.">
+  <meta name="robots" content="noindex">
   <link rel="canonical" href="https://notix.duckdns.org/admin.html">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
@@ -12,13 +13,26 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/admin.js"></script>
 </head>
 <body data-require-role="Admin">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
     <h1>Admin panel</h1>
-    <p class="page-intro">Moderation, users, catalog data and the activity log.</p>
+    <p class="page-intro">Review materials, manage users and catalog data, and read the activity log.</p>
+
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" role="tab" id="tab-moderation" data-tab="moderation" aria-controls="panel-moderation" aria-selected="true">Moderation</button>
+      <button type="button" role="tab" id="tab-users" data-tab="users" aria-controls="panel-users" aria-selected="false" tabindex="-1">Users</button>
+      <button type="button" role="tab" id="tab-catalog" data-tab="catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">Catalog data</button>
+      <button type="button" role="tab" id="tab-logs" data-tab="logs" aria-controls="panel-logs" aria-selected="false" tabindex="-1">Activity log</button>
+    </div>
+
+    <div id="panel-moderation" role="tabpanel" aria-labelledby="tab-moderation"></div>
+    <div id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden></div>
+    <div id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden></div>
+    <div id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden></div>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

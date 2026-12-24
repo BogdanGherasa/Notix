@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Publish a material | Notix</title>
   <meta name="description" content="Publish a new material or edit an existing one on Notix.">
+  <meta name="robots" content="noindex">
   <link rel="canonical" href="https://notix.duckdns.org/seller-material.html">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/base.css">
@@ -12,13 +13,96 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/seller-material.js"></script>
 </head>
 <body data-require-role="Seller">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
-    <h1>Publish a material</h1>
-    <p class="page-intro">Upload the PDF, a cover and up to 4 preview images.</p>
+    <h1 id="page-title">Publish a material</h1>
+    <p id="page-intro" class="page-intro">Fill in the details and upload your files. An administrator checks every material before it appears in the catalog.</p>
+
+    <form id="material-form" class="form material-form" novalidate>
+      <p class="form-error" role="alert" hidden></p>
+      <p id="edit-warning" class="notice" hidden>Uploading a new PDF sends the material back to review. It disappears from the catalog until an administrator approves it again.</p>
+
+      <div class="form-field">
+        <label for="material-title">Title</label>
+        <input id="material-title" name="title" type="text" minlength="5" maxlength="120" required>
+      </div>
+      <div class="form-field">
+        <label for="material-description">Description</label>
+        <textarea id="material-description" name="description" minlength="20" maxlength="3000" rows="6" required></textarea>
+        <p class="form-hint">What does the material cover? 20-3000 characters.</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="material-university">University</label>
+          <select id="material-university" name="universityId" required></select>
+        </div>
+        <div class="form-field">
+          <label for="material-faculty">Faculty</label>
+          <select id="material-faculty" name="facultyId" required disabled>
+            <option value="">Choose a faculty</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="material-subject">Subject</label>
+          <select id="material-subject" name="subjectId" required disabled>
+            <option value="">Choose a subject</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="material-category">Category</label>
+          <select id="material-category" name="categoryId" required></select>
+        </div>
+        <div class="form-field">
+          <label for="material-price">Price (RON)</label>
+          <input id="material-price" name="price" type="text" inputmode="decimal" placeholder="24.99" required>
+          <p class="form-hint">Between 2 and 500 RON.</p>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="material-tags">Tags</label>
+        <input id="material-tags" name="tags" type="text" placeholder="exam, summary, chapter 3">
+        <p class="form-hint">Optional. Separate tags with commas, at most 10.</p>
+      </div>
+
+      <div id="current-files"></div>
+
+      <div class="form-field">
+        <label for="material-pdf">PDF file</label>
+        <input id="material-pdf" name="pdf" type="file" accept=".pdf,application/pdf" required>
+        <p id="pdf-hint" class="form-hint">Required. PDF, max 12 MB.</p>
+      </div>
+      <div class="form-field">
+        <label for="material-cover">Cover image</label>
+        <input id="material-cover" name="cover" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+        <p id="cover-hint" class="form-hint">Required. JPG or PNG, max 12 MB.</p>
+        <div id="cover-preview" class="image-previews"></div>
+      </div>
+      <div class="form-field">
+        <label for="material-previews">Preview pages</label>
+        <input id="material-previews" name="previews" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple>
+        <p class="form-hint">Optional. Up to 4 images of pages from your PDF, JPG or PNG, max 12 MB each.</p>
+        <div id="previews-preview" class="image-previews"></div>
+      </div>
+
+      <div id="upload-status" class="upload-status" hidden>
+        <label for="upload-progress" id="upload-progress-text">Uploading… 0%</label>
+        <progress id="upload-progress" max="100" value="0"></progress>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Send for review</button>
+        <a class="btn" href="/seller.html">Cancel</a>
+      </div>
+    </form>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>

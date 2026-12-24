@@ -12,13 +12,70 @@
   <link rel="stylesheet" href="/css/components.css">
   <link rel="stylesheet" href="/css/pages.css">
   <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/catalog.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
   <main id="main" class="container">
     <h1>Catalog</h1>
-    <p class="page-intro">Find notes for your university, faculty and subject.</p>
+    <p class="page-intro">Find course notes by university, faculty, category and price.</p>
+
+    <div class="catalog-layout">
+      <form id="filters" class="filters" role="search" aria-label="Filter materials">
+        <div class="form-field">
+          <label for="filter-search">Search by title</label>
+          <input id="filter-search" name="search" type="search" maxlength="100">
+        </div>
+        <div class="form-field">
+          <label for="filter-university">University</label>
+          <select id="filter-university" name="universityId">
+            <option value="">All universities</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filter-faculty">Faculty</label>
+          <select id="filter-faculty" name="facultyId" disabled>
+            <option value="">All faculties</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category" name="categoryId">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="price-range">
+          <div class="form-field">
+            <label for="filter-min">Min price (RON)</label>
+            <input id="filter-min" name="minPrice" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div class="form-field">
+            <label for="filter-max">Max price (RON)</label>
+            <input id="filter-max" name="maxPrice" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+        <button type="reset" class="btn">Clear filters</button>
+      </form>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title" class="visually-hidden">Results</h2>
+        <div class="results-bar">
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+          <div class="sort-field">
+            <label for="filter-sort">Sort by</label>
+            <select id="filter-sort" name="sort" form="filters">
+              <option value="">Newest</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+        </div>
+        <ul id="results" class="card-grid card-grid-3"></ul>
+        <nav id="pagination" class="pagination" aria-label="Result pages"></nav>
+      </section>
+    </div>
   </main>
   <footer class="site-footer" id="site-footer"></footer>
 </body>
