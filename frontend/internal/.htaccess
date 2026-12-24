@@ -1,0 +1,8 @@
+# Notix - internal pages, protected with a user name and password (HTTP Basic Auth).
+# NOTIX_HTPASSWD is defined in the Apache configuration (deploy/xampp/notix-local.conf locally,
+# deploy/server/notix-apache.conf on the server) and points to a .htpasswd file outside the website folder.
+
+AuthType Basic
+AuthName "Notix internal"
+AuthUserFile "${NOTIX_HTPASSWD}"
+Require valid-user

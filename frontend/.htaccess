@@ -1,0 +1,53 @@
+# Notix - Apache rules for the frontend folder (XAMPP locally, Apache on the server).
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 403 /403.html
+ErrorDocument 404 /404.html
+ServerSignature Off
+
+# Hidden files and folders (.git, .env, .htpasswd, .htaccess) are never served.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+RedirectMatch 403 /\.(?!well-known/)
+
+# Source, config, backup and database files are never served.
+<FilesMatch "\.(md|log|bak|old|orig|swp|sql|db|sqlite|sqlite3|ini|conf|config|json|env|sh|ps1|cs|csproj|sln|yml|yaml)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    # Same security headers as SecurityHeadersMiddleware in the API.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+    Header always unset X-Powered-By
+
+    # Pages are always checked again, so visitors get new versions right after a deploy.
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
+    # CSS and JS are revalidated (a cheap 304 when unchanged), so a deploy never leaves old code in the browser.
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
+    # Images rarely change: the browser keeps them for 7 days.
+    <FilesMatch "\.(svg|png|jpg|jpeg|ico|webp)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # On the real server, every HTTP request is sent to HTTPS. Local addresses are left alone, so XAMPP keeps working.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
