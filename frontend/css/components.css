@@ -69,6 +69,56 @@
     border: 1px solid var(--color-line);
     border-radius: var(--radius-large);
     box-shadow: var(--shadow-card);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-raised);
+}
+
+.card-grid > .card {
+    animation: card-enter 400ms ease-out backwards;
+}
+
+.card-grid > .card:nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.card-grid > .card:nth-child(3) {
+    animation-delay: 120ms;
+}
+
+.card-grid > .card:nth-child(4) {
+    animation-delay: 180ms;
+}
+
+.card-grid > .card:nth-child(5) {
+    animation-delay: 240ms;
+}
+
+.card-grid > .card:nth-child(6) {
+    animation-delay: 300ms;
+}
+
+.card-grid > .card:nth-child(7) {
+    animation-delay: 360ms;
+}
+
+.card-grid > .card:nth-child(n+8) {
+    animation-delay: 420ms;
+}
+
+@keyframes card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .card-media {
@@ -248,6 +298,28 @@ tr:last-child td {
     border-radius: var(--radius-round);
 }
 
+.badge-bounce {
+    animation: badge-bounce 500ms ease;
+}
+
+@keyframes badge-bounce {
+    0% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.4);
+    }
+
+    60% {
+        transform: scale(0.9);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
 .status {
     display: inline-block;
     padding: 2px var(--space-3);
@@ -292,6 +364,19 @@ tr:last-child td {
     background: var(--color-ink);
     border-radius: var(--radius-small);
     box-shadow: var(--shadow-raised);
+    animation: toast-in 300ms ease-out;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(100% + 1rem));
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 .toast-success {
@@ -432,6 +517,21 @@ tr:last-child td {
 .skeleton {
     background: var(--color-line);
     border-radius: var(--radius-small);
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
+
+    100% {
+        opacity: 1;
+    }
 }
 
 .skeleton-card {
@@ -451,4 +551,10 @@ tr:last-child td {
 .empty-state p {
     margin-left: auto;
     margin-right: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card:hover {
+        transform: none;
+    }
 }

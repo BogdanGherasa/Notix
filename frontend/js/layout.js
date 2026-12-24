@@ -197,3 +197,17 @@ export function updateCartBadge(count) {
     badge.textContent = String(count);
     badge.hidden = count === 0;
 }
+
+export function bounceCartBadge() {
+    const badge = document.getElementById('cart-badge');
+    if (badge === null || badge.hidden) {
+        return;
+    }
+
+    function handleAnimationEnd() {
+        badge.classList.remove('badge-bounce');
+    }
+
+    badge.addEventListener('animationend', handleAnimationEnd, { once: true });
+    badge.classList.add('badge-bounce');
+}
