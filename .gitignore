@@ -1,8 +1,8 @@
 ## ------------------------------------------------------------
 ## Notix — project specific
 ## ------------------------------------------------------------
-# Uploaded files (PDFs, images) — never in Git
-storage/
+# Uploaded files (PDFs, images) — never in Git (only the root folder; backend/src/Notix.Api/Storage is source code)
+/storage/
 
 # Technical and activity logs
 logs/
