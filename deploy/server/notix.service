@@ -1,0 +1,23 @@
+# Notix - systemd service that keeps the ASP.NET Core API running.
+# Install: sudo cp notix.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable notix
+
+[Unit]
+Description=Notix ASP.NET Core API
+After=network.target
+
+[Service]
+Type=simple
+User=notix
+Group=notix
+WorkingDirectory=/opt/notix/api
+ExecStart=/opt/notix/api/Notix.Api
+EnvironmentFile=/etc/notix/notix.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5000
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+SyslogIdentifier=notix
+
+[Install]
+WantedBy=multi-user.target

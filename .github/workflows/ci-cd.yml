@@ -1,0 +1,106 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore packages
+        run: dotnet restore backend/Notix.sln
+
+      - name: Build
+        run: dotnet build backend/Notix.sln -c Release --no-restore
+
+      - name: Run the unit tests
+        run: dotnet test backend/Notix.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory test-results
+
+      - name: Upload the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+
+      - name: Publish the API for Linux
+        run: dotnet publish backend/src/Notix.Api/Notix.Api.csproj -c Release -r linux-x64 --self-contained true -o publish/api
+
+      - name: Upload the API
+        uses: actions/upload-artifact@v4
+        with:
+          name: notix-api
+          path: publish/api
+
+      - name: Upload the frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: notix-frontend
+          path: frontend
+          include-hidden-files: true
+
+  deploy:
+    name: Deploy to the server
+    needs: build-test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Download the API
+        uses: actions/download-artifact@v4
+        with:
+          name: notix-api
+          path: publish/api
+
+      - name: Download the frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: notix-frontend
+          path: frontend
+
+      - name: Set up the SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Copy the files to the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          chmod +x publish/api/Notix.Api
+          rsync -az --delete publish/api/ "$SSH_USER@$SSH_HOST:/opt/notix/api/"
+          rsync -az --delete frontend/ "$SSH_USER@$SSH_HOST:/var/www/notix/"
+
+      - name: Restart the app and check that it answers
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" 'sudo systemctl restart notix && sleep 3 && curl -fsS http://127.0.0.1:5000/api/stats > /dev/null'
