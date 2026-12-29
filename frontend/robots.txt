@@ -10,4 +10,4 @@ Disallow: /checkout-cancel.html
 Disallow: /internal/
 Disallow: /api/
 
-Sitemap: https://notix.duckdns.org/sitemap.xml
+Sitemap: https://notix-bogdan.duckdns.org/sitemap.xml
